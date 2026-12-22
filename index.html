@@ -1929,12 +1929,12 @@
       .config-chip-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
       .config-chip-text { flex: 1; color: var(--ink-secondary); font-family: var(--font-mono); font-size: 12.5px; }
 
-      .results-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+      .results-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+      .results-grid[data-view="tree"] .results-side { display: none; }
+      .results-grid[data-view="summary"] .results-tree { display: none; }
+      .view-tabs .subtab { padding: 8px 22px; font-size: 14px; }
       .results-tree, .results-side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-      .results-grid.results-wide { grid-template-columns: minmax(0, 1fr); }
-      .results-grid.results-wide .results-tree { display: none; }
-      .results-side .kpi-grid, .results-side .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      @media (max-width: 1100px) { .results-grid { grid-template-columns: minmax(0, 1fr); } }
+
 
       /* ===== Summary bar: the 3 key numbers dominate ===== */
       .context-bar { padding: 14px 20px; }
@@ -1967,6 +1967,74 @@
       /* ===== Convention: computed values = plain background, no border; editable = bordered white box ===== */
       .kpi-card, .level-mini-card { border: 0; background: var(--bg-subtle); }
 
+      /* ===== Calculation modal (eye icon) ===== */
+      .org-eye {
+        width: 26px; height: 26px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+        border: 0; border-radius: 6px; background: transparent; color: #475569; cursor: pointer; padding: 0;
+      }
+      .org-eye:hover { background: var(--accent-soft); color: var(--accent); }
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center;
+        padding: 5vh 16px 16px; background: rgba(15, 23, 42, 0.45); overflow-y: auto;
+      }
+      .modal-backdrop[hidden] { display: none; }
+      .modal-card {
+        width: min(720px, 100%); background: #ffffff; border-radius: 14px; padding: 20px 22px 22px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      }
+      .cm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .cm-head h3 { margin: 0; font-family: var(--font-display); font-size: 18px; letter-spacing: -0.01em; }
+      .cm-sub { margin: 3px 0 0; font-size: 12px; color: var(--ink-muted); }
+      .cm-total {
+        display: flex; align-items: baseline; justify-content: space-between; margin: 14px 0 4px; padding: 12px 16px;
+        background: var(--accent-soft); border-radius: 10px; color: var(--ink-secondary); font-weight: 600;
+      }
+      .cm-total strong { font-family: var(--font-mono); font-size: 28px; font-weight: 800; color: var(--accent); }
+      .cm-sec { margin-top: 16px; }
+      .cm-sec h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+      .cm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+      .cm-table th { text-align: left; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); padding: 5px 8px; border-bottom: 1px solid var(--border-hairline); }
+      .cm-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+      .cm-table .num { text-align: right; white-space: nowrap; }
+      .cm-table tr.cm-hit td { background: #ecfdf5; font-weight: 700; color: #047857; }
+      .cm-table tr.cm-sum td { font-weight: 800; border-top: 2px solid var(--border-strong); border-bottom: 0; }
+      .cm-note { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.55; }
+      .cm-why { font-family: var(--font-body); font-size: 11.5px; color: var(--ink-muted); margin-top: 1px; }
+
+      /* ===== Tree clarity (full-width Results > Member Tree) ===== */
+      .org-canvas { min-height: 440px; max-height: calc(100vh - 300px); overflow: auto; padding: 28px 24px 44px; }
+      .org-tree-ul, .org-tree-ul ul { gap: 30px; }
+      .org-tree-ul ul li::before, .org-tree-ul ul li::after { width: calc(50% + 15px); }
+      .org-card { width: 224px; }
+      .org-card.is-expanded { width: 256px; }
+      .org-card.qa-card { width: 256px; }
+      .org-namerow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .org-namerow .org-name { flex: 1; min-width: 0; font-size: 13.5px; }
+      .org-inrow { display: flex; align-items: center; gap: 4px; }
+      .org-inrow .org-amt-row { flex: 1; min-width: 0; }
+      .org-earn { font-size: 11.5px; color: var(--ink-muted); }
+      .org-earn strong { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); margin-left: 2px; }
+      .org-stats { grid-template-columns: 1fr 1fr; }
+      .zoom-ctl { display: inline-flex; align-items: center; gap: 4px; }
+      .zoom-label { min-width: 44px; text-align: center; font-size: 12px; color: var(--ink-secondary); }
+      @media (max-width: 640px) {
+        .org-card { width: 190px; }
+        .org-card.is-expanded, .org-card.qa-card { width: 220px; }
+        .org-canvas { padding: 20px 10px 34px; max-height: none; }
+        .view-tabs { width: 100%; }
+        .view-tabs .subtab { flex: 1; padding: 8px 10px; }
+      }
+
+      @media (max-width: 640px) {
+        .topbar-inner { flex-wrap: wrap; gap: 8px 10px; }
+        .topbar-nav { order: 3; width: 100%; justify-content: center; overflow: visible; }
+        .mode-tab { flex: 1; padding: 8px 12px; }
+        .config-chip-text { display: none; }
+        .config-chip-label { flex: 1; }
+        .context-metrics { gap: 6px 22px; }
+        .context-metric-val { font-size: 22px; }
+      }
+
       /* ===== Tree: List View ===== */
       .list-view {
         border: 1px solid var(--border-hairline);
@@ -1977,12 +2045,12 @@
 
       .list-row {
         display: grid;
-        grid-template-columns: minmax(220px, 1fr) 150px 110px 110px auto;
+        grid-template-columns: minmax(220px, 1fr) 150px 100px 100px 100px auto;
         align-items: center;
         gap: 10px;
         padding: 6px 12px;
         border-bottom: 1px solid #f1f5f9;
-        min-width: 820px;
+        min-width: 930px;
       }
 
       .list-row:last-child {
@@ -2510,7 +2578,11 @@
           <button type="button" class="btn btn-sm" data-page="setup">Edit setup</button>
           <button type="button" class="btn btn-sm" data-page="slabs">Edit slabs</button>
         </div>
-        <div id="results-grid" class="results-grid">
+        <div class="subtabs view-tabs no-print" role="tablist" aria-label="Results views">
+          <button type="button" id="tab-btn-tree" class="subtab active" role="tab" aria-selected="true" data-page="tree">Member Tree</button>
+          <button type="button" id="tab-btn-results-summary" class="subtab" role="tab" aria-selected="false">Summary &amp; Reports</button>
+        </div>
+        <div id="results-grid" class="results-grid" data-view="tree">
           <div class="results-tree">
       <!-- TAB 2: Dynamic Hierarchical Tree (or Legacy Binary Tree) -->
       <div id="page-tree" class="page-panel" role="tabpanel" aria-label="Member tree">
@@ -2538,6 +2610,11 @@
               <div class="field" style="flex:1;min-width:180px;">
                 <input id="dtree-search" type="search" placeholder="Search member name or ID..." />
               </div>
+            </div>
+            <div class="zoom-ctl no-print" id="tree-zoom-ctl" role="group" aria-label="Tree zoom">
+              <button type="button" id="btn-tz-out" class="btn btn-sm" aria-label="Zoom out">−</button>
+              <span id="tz-label" class="zoom-label mono">100%</span>
+              <button type="button" id="btn-tz-in" class="btn btn-sm" aria-label="Zoom in">+</button>
             </div>
             <div class="view-switcher" role="group" aria-label="Member view">
               <button type="button" id="btn-dtree-view-tree" class="view-tab active" aria-pressed="true">Tree View</button>
@@ -2645,7 +2722,6 @@
               <button type="button" id="tab-btn-summary" class="subtab active" role="tab" aria-selected="true" aria-controls="page-summary" data-page="summary">Summary</button>
               <button type="button" id="tab-btn-payouts" class="subtab" role="tab" aria-selected="false" aria-controls="page-payouts" data-page="payouts">Payouts</button>
               <button type="button" id="tab-btn-report" class="subtab" role="tab" aria-selected="false" aria-controls="page-report" data-page="report">Report</button>
-              <button type="button" id="btn-results-wide" class="btn btn-sm subtab-spacer" aria-pressed="false" title="Hide the tree and give the panel the full width">Full width</button>
             </div>
       <!-- TAB 4: Summary Dashboard (All 15 Metrics + Level Breakdown) -->
       <div id="page-summary" class="page-panel" role="tabpanel" aria-labelledby="tab-btn-summary">
@@ -2895,6 +2971,12 @@
         </div>
       </div>
     </main>
+
+    <div id="calc-modal" class="modal-backdrop no-print" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+        <div id="calc-modal-body"></div>
+      </div>
+    </div>
 
     <script>
       (function () {
@@ -3178,6 +3260,9 @@
         var uiState = {
           activePage: loadActivePage(),
           resultSub: "summary",
+          resultsPage: "tree",
+          treeZoom: 1,
+          treeCentered: false,
           configSub: "setup",
           selectedMemberId: null,
           graphCMode: "level",
@@ -3234,8 +3319,15 @@
           var activeSet = {};
           if (isConfig) activeSet[uiState.configSub] = true;
           else {
-            activeSet.tree = true;
-            activeSet[uiState.resultSub] = true;
+            uiState.resultsPage = next;
+            activeSet[next === "tree" ? "tree" : uiState.resultSub] = true;
+            var rg = $("results-grid");
+            if (rg) rg.setAttribute("data-view", next === "tree" ? "tree" : "summary");
+            var sumBtn = $("tab-btn-results-summary");
+            if (sumBtn) {
+              sumBtn.className = "subtab" + (next !== "tree" ? " active" : "");
+              sumBtn.setAttribute("aria-selected", next !== "tree" ? "true" : "false");
+            }
           }
           VALID_PAGES.forEach(function (p) {
             var panel = $("page-" + p);
@@ -3247,7 +3339,14 @@
               btn.setAttribute("aria-selected", on ? "true" : "false");
             }
           });
-          if (!isConfig) updateConfigChip();
+          if (!isConfig) {
+            updateConfigChip();
+            var cvEl = document.querySelector("#dynamic-tree-root .org-canvas");
+            if (next === "tree" && cvEl && !uiState.treeCentered && cvEl.scrollWidth > cvEl.clientWidth) {
+              cvEl.scrollLeft = (cvEl.scrollWidth - cvEl.clientWidth) / 2;
+              uiState.treeCentered = true;
+            }
+          }
           try {
             localStorage.setItem(TAB_STORAGE_KEY, next);
             if (history.replaceState && String(location.hash).replace("#", "") !== next) history.replaceState(null, "", "#" + next);
@@ -4374,7 +4473,7 @@
           $("dtree-depth-badge").textContent = "Depth " + dm.totals.maxDepthFound + " / " + dm.cfg.maxLevels;
           $("dtree-depth-badge").className = "badge badge-safe";
           $("dtree-root-summary").textContent = root
-            ? "Team: " + fmtINR(root.teamBusiness, 0) + " · Earned: " + fmtINR(dm.totals.totalEarned, 2)
+            ? "Team: " + fmtINR(root.teamBusiness, 0) + " · Earned: " + fmtINR(dm.totals.totalEarned, 2) + " · Payable: " + fmtINR(dm.totals.eligiblePayout, 2) + " · On hold: " + fmtINR(dm.totals.pendingPayout, 2)
             : "";
 
           var treeEl = $("dynamic-tree-root");
@@ -4383,10 +4482,15 @@
             var card = cards[i];
             var node = dm.byId[card.getAttribute("data-id")];
             if (!node) continue;
-            var tEl = card.querySelector('[data-cell="team-biz"]');
-            var eEl = card.querySelector('[data-cell="earned"]');
-            if (tEl) tEl.textContent = fmtINR(node.teamBusiness, 0);
-            if (eEl) eEl.textContent = fmtINR(node.totalEarned, 0);
+            var setCell = function (name, val) {
+              var el = card.querySelector('[data-cell="' + name + '"]');
+              if (el) el.textContent = val;
+            };
+            setCell("team-biz", fmtINR(node.teamBusiness, 0));
+            setCell("earned", fmtINR(node.totalEarned, 0));
+            setCell("earned-c", fmtINR(node.totalEarned, 0));
+            setCell("payable", fmtINR(node.eligiblePayout, 0));
+            setCell("pending", fmtINR(node.pendingPayout, 0));
           }
         }
 
@@ -4406,7 +4510,7 @@
           $("dtree-depth-badge").textContent = "Depth " + dm.totals.maxDepthFound + " / " + dm.cfg.maxLevels;
           $("dtree-depth-badge").className = "badge badge-safe";
           $("dtree-root-summary").textContent = realRoot
-            ? "Team: " + fmtINR(realRoot.teamBusiness, 0) + " · Earned: " + fmtINR(dm.totals.totalEarned, 2)
+            ? "Team: " + fmtINR(realRoot.teamBusiness, 0) + " · Earned: " + fmtINR(dm.totals.totalEarned, 2) + " · Payable: " + fmtINR(dm.totals.eligiblePayout, 2) + " · On hold: " + fmtINR(dm.totals.pendingPayout, 2)
             : "";
 
           var noticeEl = $("dtree-notice");
@@ -4536,10 +4640,12 @@
               '<div class="org-head" data-role="card-head" tabindex="0" role="button" aria-expanded="' + (isExpanded ? "true" : "false") + '" title="Click to ' + (isExpanded ? "collapse" : "expand") + ' details">' +
               '<div class="org-avatar">' + esc(initials) + "</div>" +
               '<div class="org-main">' +
-              '<div class="org-name" title="' + esc(node.name) + '">' + esc(node.name) + "</div>" +
-              amtInput(node) +
+              '<div class="org-namerow"><div class="org-name" title="' + esc(node.name) + '">' + esc(node.name) + "</div>" +
+              '<span class="org-dot ' + (node.eligible ? "ok" : "warn") + '" title="' + statusLabel + '" aria-label="' + statusLabel + '"></span></div>' +
+              '<div class="org-inrow">' + amtInput(node) +
+              '<button type="button" class="org-eye no-print" data-action="calc" data-id="' + esc(node.id) + '" title="See how ' + esc(node.name) + '\'s commission and slab were calculated" aria-label="Calculation for ' + esc(node.name) + '">' + eyeSvg + "</button></div>" +
+              '<div class="org-earn" title="Total commission earned (before payout rules)">Earned <strong data-cell="earned-c">' + fmtINR(node.totalEarned, 0) + "</strong></div>" +
               "</div>" +
-              '<span class="org-dot ' + (node.eligible ? "ok" : "warn") + '" title="' + statusLabel + '" aria-label="' + statusLabel + '"></span>' +
               "</div>" +
               AMT_ERR +
               '<div class="org-detail">' +
@@ -4547,6 +4653,8 @@
               '<div class="org-stats">' +
               '<div class="org-stat"><span>Team</span><strong data-cell="team-biz">' + fmtINR(node.teamBusiness, 0) + "</strong></div>" +
               '<div class="org-stat"><span>Earned</span><strong class="accent" data-cell="earned">' + fmtINR(node.totalEarned, 0) + "</strong></div>" +
+              '<div class="org-stat"><span>Payable now</span><strong data-cell="payable">' + fmtINR(node.eligiblePayout, 0) + "</strong></div>" +
+              '<div class="org-stat"><span>On hold</span><strong data-cell="pending">' + fmtINR(node.pendingPayout, 0) + "</strong></div>" +
               "</div>" +
               toggleHtml +
               '<div class="org-card-footer no-print">' +
@@ -4597,7 +4705,9 @@
               '<div class="lr-amt">' + amtInput(node) + "</div>" +
               '<div class="lr-val"><span class="lr-lbl">Team</span><strong data-cell="team-biz">' + fmtINR(node.teamBusiness, 0) + "</strong></div>" +
               '<div class="lr-val"><span class="lr-lbl">Earned</span><strong class="accent" data-cell="earned">' + fmtINR(node.totalEarned, 0) + "</strong></div>" +
+              '<div class="lr-val"><span class="lr-lbl">Payable</span><strong data-cell="payable">' + fmtINR(node.eligiblePayout, 0) + "</strong></div>" +
               '<div class="lr-actions no-print">' +
+              '<button type="button" class="org-eye" data-action="calc" data-id="' + esc(node.id) + '" title="See how ' + esc(node.name) + '\'s commission and slab were calculated" aria-label="Calculation for ' + esc(node.name) + '">' + eyeSvg + "</button>" +
               '<button type="button" class="org-link-btn" data-action="view-root" data-id="' + esc(node.id) + '">' + (viewRoot === node && node !== realRoot ? "Root view" : "View as root") + "</button>" +
               '<button type="button" class="org-link-btn" data-action="breakdown" data-id="' + esc(node.id) + '" title="Show this member\'s calculation breakdown in the side panel">Breakdown</button>' +
               addBtn(node, atMaxDepth) +
@@ -4615,19 +4725,34 @@
             return html;
           }
 
+          var zoomCtl = $("tree-zoom-ctl");
+          if (zoomCtl) zoomCtl.style.display = treeMode === "tree" ? "" : "none";
           var treeRootEl = $("dynamic-tree-root");
+          var oldCanvas = treeRootEl.querySelector(".org-canvas");
+          var keepL = oldCanvas ? oldCanvas.scrollLeft : null;
+          var keepT = oldCanvas ? oldCanvas.scrollTop : 0;
           if (treeMode === "list") {
             var listHtml = viewRoot ? renderListRows(viewRoot, 0) : "";
             treeRootEl.innerHTML = listHtml
               ? '<div class="list-view" role="tree" aria-label="Member outline">' +
-                '<div class="list-row list-head" aria-hidden="true"><div class="lr-name">Member</div><div class="lr-amt">Business (₹)</div><div class="lr-val">Team</div><div class="lr-val">Earned</div><div class="lr-actions"></div></div>' +
+                '<div class="list-row list-head" aria-hidden="true"><div class="lr-name">Member</div><div class="lr-amt">Business (₹)</div><div class="lr-val">Team</div><div class="lr-val">Earned</div><div class="lr-val">Payable</div><div class="lr-actions"></div></div>' +
                 listHtml + "</div>"
               : '<div class="notice-banner">No matching members found.</div>';
           } else {
             var rendered = viewRoot ? renderBranch(viewRoot) : "";
             treeRootEl.innerHTML = rendered
-              ? '<div class="org-canvas"><ul class="org-tree-ul">' + rendered + "</ul></div>"
+              ? '<div class="org-canvas" style="zoom:' + uiState.treeZoom + '"><ul class="org-tree-ul">' + rendered + "</ul></div>"
               : '<div class="notice-banner">No matching members found.</div>';
+            // Keep the user's scroll position across re-renders; on a fresh render centre the tree on the root.
+            var newCanvas = treeRootEl.querySelector(".org-canvas");
+            if (newCanvas) {
+              if (keepL !== null) {
+                newCanvas.scrollLeft = keepL;
+                newCanvas.scrollTop = keepT;
+              } else {
+                newCanvas.scrollLeft = Math.max(0, (newCanvas.scrollWidth - newCanvas.clientWidth) / 2);
+              }
+            }
           }
         }
 
@@ -5809,6 +5934,82 @@
           if (slabSel.querySelector('option[value="' + prevSlab + '"]')) slabSel.value = prevSlab;
         }
 
+        var ROYALTY_SOURCE_LABEL = {
+          team: "Team Business",
+          direct: "Direct Business",
+          personal: "Personal Business",
+          slab_grid: "Team Business (rate from the slab's Royalty %)",
+        };
+
+        function closeCalcModal() {
+          var box = $("calc-modal");
+          if (box) box.hidden = true;
+          uiState.calcModalId = null;
+        }
+
+        // Eye icon: a plain-language report of how one member's commission was built, incl. the slab it fell in.
+        function openCalcModal(memberId) {
+          var dm = uiState.lastDynamicModel;
+          if (!dm || !dm.byId[memberId]) return;
+          var mem = dm.byId[memberId];
+          uiState.calcModalId = memberId;
+          var parent = mem.parentId && dm.byId[mem.parentId] ? dm.byId[mem.parentId] : null;
+          var idx = mem.applicableSlabIndex;
+          var slabRows = state.slabs
+            .map(function (sl, i) {
+              var hit = i === idx;
+              return (
+                '<tr class="' + (hit ? "cm-hit" : "") + '">' +
+                "<td>Slab " + (i + 1) + "</td>" +
+                '<td class="num mono">' + fmtINR(sl.min, 0) + " – " + fmtINR(sl.max, 0) + "</td>" +
+                '<td class="num mono">' + fmtPct(sl.commissionB) + "</td>" +
+                "<td>" + (hit ? "◀ Team Business " + fmtINR(mem.teamBusiness, 0) + " falls here" : "") + "</td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+          var slabResult =
+            idx >= 0
+              ? "Slab " + (idx + 1) + " applies, so grid income = " + fmtINR(mem.teamBusiness, 2) + " × " + fmtPct(mem.gridRateB) + " = <strong>" + fmtINR(mem.gridIncome, 2) + "</strong>. The slab rate is applied to the member's <em>whole</em> Team Business."
+              : "Team Business " + fmtINR(mem.teamBusiness, 0) + " is outside every slab range, so grid income is <strong>₹0.00</strong>.";
+          var srcLabel = ROYALTY_SOURCE_LABEL[dm.cfg.royaltySource] || dm.cfg.royaltySource;
+
+          $("calc-modal-body").innerHTML =
+            '<div class="cm-head"><div>' +
+            '<h3 id="calc-modal-title">' + esc(mem.name) + " — how the commission was calculated</h3>" +
+            '<p class="cm-sub mono">' + esc(mem.id) + " · Level " + mem.level + (parent ? " · Sponsor: " + esc(parent.name) : " · Root") + "</p></div>" +
+            '<button type="button" class="btn btn-sm" data-cm-close="1" aria-label="Close">Close</button></div>' +
+            '<div class="cm-total"><span>Total commission earned</span><strong>' + fmtINR(mem.totalEarned, 2) + "</strong></div>" +
+
+            '<section class="cm-sec"><h4>1 · Business that counts</h4>' +
+            '<table class="cm-table"><tbody>' +
+            "<tr><td>Own (personal) business</td><td class=\"num mono\">" + fmtINR(mem.personalBusiness, 2) + "</td></tr>" +
+            "<tr><td>Downline business (" + mem.totalDownlineMembers + " members below, of which " + mem.directMembers + " direct)</td><td class=\"num mono\">" + fmtINR(mem.totalDownlineBusiness, 2) + "</td></tr>" +
+            '<tr class="cm-sum"><td>Team Business (own + downline)</td><td class="num mono">' + fmtINR(mem.teamBusiness, 2) + "</td></tr>" +
+            "</tbody></table></section>" +
+
+            '<section class="cm-sec"><h4>2 · Which slab it falls in</h4>' +
+            '<table class="cm-table"><thead><tr><th>Slab</th><th class="num">Team Business range</th><th class="num">Commission</th><th></th></tr></thead><tbody>' + slabRows + "</tbody></table>" +
+            '<p class="cm-note">' + slabResult + "</p></section>" +
+
+            '<section class="cm-sec"><h4>3 · How the total is made</h4>' +
+            '<table class="cm-table"><thead><tr><th>Income</th><th>Calculation</th><th class="num">Amount</th></tr></thead><tbody>' +
+            "<tr><td>Grid / slab income</td><td class=\"mono\">" + fmtINR(mem.teamBusiness, 2) + " × " + fmtPct(mem.gridRateB) + (idx >= 0 ? " (Slab " + (idx + 1) + ")" : "") + '</td><td class="num mono">' + fmtINR(mem.gridIncome, 2) + "</td></tr>" +
+            "<tr><td>1-time direct sponsor</td><td class=\"mono\">" + fmtINR(mem.directFirstPurchaseBase, 2) + " × " + fmtPct(dm.cfg.directSponsorPct) + '<div class="cm-why">first purchase of direct members</div></td><td class="num mono">' + fmtINR(mem.directSponsorIncome, 2) + "</td></tr>" +
+            "<tr><td>Monthly sponsor</td><td class=\"mono\">" + fmtINR(mem.monthlySponsorBase, 2) + " × " + fmtPct(mem.monthlySponsorRate) + '<div class="cm-why">direct members\' business this month</div></td><td class="num mono">' + fmtINR(mem.monthlySponsorIncome, 2) + "</td></tr>" +
+            "<tr><td>Royalty</td><td class=\"mono\">" + fmtINR(mem.royaltyBase, 2) + " × " + fmtPct(mem.royaltyPct) + '<div class="cm-why">base: ' + esc(srcLabel) + (dm.cfg.royaltyEnabled === "off" ? " (royalty is switched off)" : "") + '</div></td><td class="num mono">' + fmtINR(mem.royaltyIncome, 2) + "</td></tr>" +
+            '<tr class="cm-sum"><td colspan="2">Total commission</td><td class="num mono">' + fmtINR(mem.totalEarned, 2) + "</td></tr>" +
+            "</tbody></table></section>" +
+
+            '<section class="cm-sec"><h4>4 · Payout status</h4><p class="cm-note"><strong>' + (mem.eligible ? "ELIGIBLE" : "ON HOLD") + "</strong> — " + esc(mem.holdReason) +
+            "<br/>Eligible payout " + fmtINR(mem.eligiblePayout, 2) + " · Pending " + fmtINR(mem.pendingPayout, 2) + " · Transferred " + fmtINR(mem.transferredAmount, 2) +
+            '<br/><span class="cm-why">5-month shopping benefit (separate from cash): ' + fmtINR(mem.shoppingTotal, 2) + " ÷ 5 = " + fmtINR(mem.freeProductBenefit, 2) + "</span></p></section>";
+          var box = $("calc-modal");
+          box.hidden = false;
+          var closeBtn = box.querySelector("[data-cm-close]");
+          if (closeBtn) closeBtn.focus();
+        }
+
         function showDynamicFormula(memberId) {
           var dm = uiState.lastDynamicModel;
           if (!dm) return;
@@ -6288,17 +6489,14 @@
           setActivePage(uiState.configSub || "setup", { scrollTop: true });
         });
         $("mode-btn-results").addEventListener("click", function () {
+          setActivePage(uiState.resultsPage || "tree", { scrollTop: true });
+        });
+        $("tab-btn-results-summary").addEventListener("click", function () {
           setActivePage(uiState.resultSub || "summary", { scrollTop: true });
         });
         window.addEventListener("hashchange", function () {
           var h = String(location.hash || "").replace("#", "");
           if (VALID_PAGES.indexOf(h) >= 0 && h !== uiState.activePage) setActivePage(h);
-        });
-        $("btn-results-wide").addEventListener("click", function () {
-          var on = !$("results-grid").classList.contains("results-wide");
-          $("results-grid").classList.toggle("results-wide", on);
-          $("btn-results-wide").setAttribute("aria-pressed", on ? "true" : "false");
-          $("btn-results-wide").textContent = on ? "Show tree" : "Full width";
         });
 
         // Overflow (Print / Reset) menu
@@ -6434,6 +6632,7 @@
           $("meta-calc-status").textContent = "Updated " + new Date().toLocaleTimeString();
           updateDynamicTreeNumbers(dm);
           updateSlabActiveMatch(dm);
+          if (uiState.calcModalId && !$("calc-modal").hidden) openCalcModal(uiState.calcModalId);
           updateDynamicContextBar(dm);
           renderPayoutsTab(dm);
           renderDynamicSummary(dm);
@@ -6558,6 +6757,20 @@
           e.preventDefault();
           toggleCardExpanded(e.target.closest(".org-card"));
         });
+        $("calc-modal").addEventListener("click", function (e) {
+          if (e.target === $("calc-modal") || e.target.closest("[data-cm-close]")) closeCalcModal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !$("calc-modal").hidden) closeCalcModal();
+        });
+        function setTreeZoom(z) {
+          uiState.treeZoom = Math.max(0.5, Math.min(1.5, Math.round(z * 10) / 10));
+          $("tz-label").textContent = Math.round(uiState.treeZoom * 100) + "%";
+          var cv = $("dynamic-tree-root").querySelector(".org-canvas");
+          if (cv) cv.style.zoom = uiState.treeZoom;
+        }
+        $("btn-tz-in").addEventListener("click", function () { setTreeZoom(uiState.treeZoom + 0.1); });
+        $("btn-tz-out").addEventListener("click", function () { setTreeZoom(uiState.treeZoom - 0.1); });
         $("btn-dtree-view-tree").addEventListener("click", function () {
           uiState.treeViewMode = "tree";
           if (uiState.lastDynamicModel) renderDynamicTree(uiState.lastDynamicModel);
@@ -6584,6 +6797,8 @@
             if (uiState.lastDynamicModel) renderDynamicTree(uiState.lastDynamicModel);
           } else if (action === "add-child") {
             startQuickAdd(id);
+          } else if (action === "calc") {
+            if (state.appMode !== "legacy") openCalcModal(id);
           } else if (action === "breakdown") {
             setActivePage("report");
             if (state.appMode !== "legacy") {
@@ -6731,6 +6946,8 @@
           uiState.treeSearch = "";
           uiState.treeViewRootId = null;
           uiState.expandedIds = Object.create(null);
+          uiState.treeZoom = 1;
+          $("tz-label").textContent = "100%";
           uiState.quickAdd = null;
           uiState.treeNoticeKind = "";
           uiState.treeViewMode = null;
