@@ -1,0 +1,6 @@
+{
+  "name": "MLM Multi-Level Commission Calculator",
+  "description": "Dynamic two-leg MLM commission calculator supporting unlimited levels, manual member counts, editable commission slabs, independent and sequential calculation methods, and individual member payout breakdowns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
